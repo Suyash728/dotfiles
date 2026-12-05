@@ -70,7 +70,7 @@ wallpapers (110 MB+), and the backups in `~/hypr-setup/backup/`.
 | `.config/starship.toml` | Shell prompt |
 | `.config/fish/` | `config.fish`, `conf.d/` (starship, zoxide), `functions/` (`y` = yazi with cd on quit) |
 | `.config/btop/btop.conf` | btop settings |
-| `.config/hyprland-mimeapps.list` | Default apps: PDF/EPUB → Zathura, txt/md → Kate |
+| `.config/hyprland-mimeapps.list` | Default apps in Hyprland: PDF/EPUB → Zathura, text/code → Kate, images → Gwenview, video/audio → Haruna, archives → Ark, .exe → Wine |
 | `.config/xdg-desktop-portal/hyprland-portals.conf` | Portals: Hyprland for screen share and screenshots, KDE file picker |
 | `.config/qt6ct/` | Unused (Qt uses KDE's theme now); kept in case |
 | `.config/autostart/*.desktop` | Variety and KDE Connect: `NotShowIn=Hyprland` |
