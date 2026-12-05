@@ -107,3 +107,16 @@ Base = the old Hyprland binds, with these changes:
 - 2026-12-05: Caffeine button (built-in 'caffeine' widget) added right after night light. On = idle inhibitor: no lock, no screen-off, until toggled off.
 - 2026-12-05: Alt+Space = Noctalia launcher (KRunner bind removed; KRunner still runs from the launcher).
 - 2026-12-05: Global media keys: Super+Alt+Space play/pause, Super+Alt+. next, Super+Alt+, previous (locked binds, via Noctalia).
+
+## 2026-12-05: Hyprland is now the only DE
+- **KDE theming now allowed** (user: "hyprland is now my only main DE"). The Noctalia templates `kcolorscheme`, `gtk3` and `gtk4` are ON:
+  kdeglobals ColorScheme=noctalia (palette), gtk-3.0/4.0 import noctalia.css. Backup: backup/kde-before-noctalia-theme/.
+  The old rule "templates must not write KDE/shared GTK files" no longer applies. KDE packages are still kept (Dolphin, Kate, portal, Qt theme).
+- Super+G = gaming workspace. Super+F1 = cheat sheet (glow in floating Ghostty, class dev.cheatsheet).
+- gaming-dnd (scripts/gaming-dnd, autostart): DND only on the `gaming` workspace, plus a summary toast with counts per app when leaving.
+  Tested: DND on/off and 2 test notifications counted.
+- Wallpapers: 12 purple/violet abstract wallpapers from wallhaven.cc (SFW, 4K+) in ~/Pictures/Wallpapers/Purple Abstract.
+  Rotation every 30 min, random, recursive, paused while fullscreen.
+- Recording audio verified: mic only and both (system+mic) each produced an audio track (system was verified earlier).
+- Dotfiles: ~/dotfiles git repo (copy-based; paths.txt; dots-save / dots-restore in ~/.local/bin; package lists). No secrets
+  (fish_variables/*.bak excluded). Update guard pacman hook staged in hypr-setup/system/ (user installs with sudo).

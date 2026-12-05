@@ -23,6 +23,7 @@
 | Super+A | Notifications |
 | Super+Alt+C | Power menu |
 | Super+Tab | Window switcher |
+| Super+F1 | This keybind cheat sheet (q to close) |
 | Alt+Tab | Cycle windows |
 
 ## Screenshots / recording
@@ -60,6 +61,7 @@
 | Super+1–0 | Go to workspace 1–10 |
 | Super+Shift+1–0 | Move window to workspace 1–10 |
 | Super+Scroll | Next / previous workspace |
+| Super+G | Go to the `gaming` workspace (notifications held while there) |
 | Super+S | Scratchpad show/hide |
 | Super+Alt+S | Move window to scratchpad |
 

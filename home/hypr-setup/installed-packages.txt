@@ -24,3 +24,4 @@ imagemagick
 resvg
 zathura
 zathura-pdf-mupdf
+glow

@@ -107,8 +107,16 @@ Full table: [`keybinds.md`](keybinds.md). The essentials:
 - **Night light:** automatic sunset → sunrise (Navi Mumbai), 4000 K. Bar moon button: click = schedule, right-click = force.
 - **Idle:** lock at 10 min, screen off at 15 min, never suspend.
 - **Clipboard history** survives reboots. It is encrypted with a key in the login keyring (gnome-keyring, unlocked at login, shared with KDE).
-- **Gaming:** games land on `gaming` in fullscreen with VRR. Tearing is **off**: it froze the screen on NVIDIA when switching to
+- **Gaming:** games land on `gaming` (Super+G) in fullscreen with VRR. Tearing is **off**: it froze the screen on NVIDIA when switching to
   the gaming workspace. For GameMode, add `gamemoderun %command%` to a game's Steam launch options.
+- **Gaming DND:** on the `gaming` workspace, notification popups are held (`scripts/gaming-dnd`). They still go to the bell.
+  When you leave, a "While you were gaming: N notifications (Discord, …)" toast appears. Fullscreen video elsewhere is not affected.
+  A DND you turned on yourself is left alone. Log: `~/.local/state/hypr-session/gaming-dnd.log`.
+- **Wallpapers:** Super+W picker on `~/Pictures/Wallpapers` (Purple Abstract/, Unsplash/, Earth View/, owl). Rotates randomly every
+  30 min, paused while something is fullscreen. Drop new images into that folder.
+- **Theme everywhere:** the R7rainz palette drives the bar, Ghostty, btop, Firefox (Pywalfox), **KDE/Qt apps** (Noctalia writes the
+  `noctalia` KDE colour scheme into `kdeglobals`) and **GTK apps** (`gtk-3.0/4.0/noctalia.css`). Change the palette and everything follows.
+- **Cheat sheet:** Super+F1 shows `~/Desktop/Hyprland-Keybinds.md`.
 - **Files:** yazi (Super+E) or Dolphin (Super+Shift+E). In a terminal, `y` opens yazi and keeps the folder on quit, and `z name` jumps to a folder.
 
 ## Updating
@@ -131,6 +139,16 @@ Full table: [`keybinds.md`](keybinds.md). The essentials:
 
 ## Safety net
 
+- **Dotfiles repo `~/dotfiles`** (git, see its README). `dots-save "message"` snapshots all config; `dots-restore <path>` puts a file back.
+  It also snapshots automatically before Hyprland/Noctalia updates.
+- **Update guard** (pacman hook). Install once:
+  ```
+  sudo install -Dm644 ~/hypr-setup/system/hypr-update-guard.hook /etc/pacman.d/hooks/hypr-update-guard.hook
+  sudo install -Dm755 ~/hypr-setup/system/hypr-update-guard /usr/local/bin/hypr-update-guard
+  ```
+  Before upgrading hyprland/noctalia/uwsm/portal/hypr libs it shows old → new versions + changelog links, runs `dots-save`,
+  and asks before a big Hyprland/Noctalia jump. Remove: `sudo rm /etc/pacman.d/hooks/hypr-update-guard.hook /usr/local/bin/hypr-update-guard`.
+
 - `~/hypr-setup/doctor.sh`: health check. Covers config parsing, Noctalia and its plugins, portals, polkit, keyring, menus,
   shared-GTK guard, 180 Hz, VRAM.
 - `~/hypr-setup/restore.sh [--dry-run]`: removes this setup from your home folder, puts the backups back, and lists the
@@ -139,11 +157,18 @@ Full table: [`keybinds.md`](keybinds.md). The essentials:
 - `~/hypr-setup/decisions.md`: every decision and fix, with the reason. `added-files.txt` / `installed-packages.txt`: what restore.sh removes or lists.
 - System snapshot from before the setup (root only): `sudo snapper -c root list | grep pre-hyprland`.
 
-## Differences from the KDE layout
+## KDE status
+
+Hyprland is the only desktop in use since 2026-12-05. KDE Plasma stays installed for a few weeks, but KDE colours now follow the
+Noctalia palette (`kdeglobals`). When removing KDE, remove **only the Plasma session**: Dolphin, Kate, Okular, the KDE file picker,
+`plasma-integration` (Qt theme) and `kdedefaults` are still used by this setup.
+
+## Differences from the old KDE layout
 
 - Clock **and date** centred in the top bar. Window title + workspaces are on the left; stat pills, network speed and tray are on the right.
 - Window title animates on focus change only.
 - Tearing off in games (VRR still on).
 - KDE Connect not started in Hyprland (your choice).
 - Secret Service = gnome-keyring (same as in KDE), not KWallet.
+- Qt/KDE apps use the pink/purple Noctalia colour scheme instead of Gently.
 - Dock icons: some show generic placeholders (skipped by choice).

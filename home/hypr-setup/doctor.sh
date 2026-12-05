@@ -82,6 +82,11 @@ echo "== Apps / extras"
 pgrep -x kdeconnectd >/dev/null && warn "kdeconnectd running (you turned it off for Hyprland)" || ok "KDE Connect off in Hyprland (your choice)"
 for a in steam discord Telegram; do pgrep -x "$a" >/dev/null && ok "$a running" || info "$a not running (autostarts at login)"; done
 pgrep -x gamemoded >/dev/null && ok "gamemoded available (Steam launch option: gamemoderun %command%)" || info "gamemoded idle (starts on demand)"
+pgrep -f "hypr/scripts/gaming-dnd" >/dev/null && ok "gaming-dnd running (DND on the gaming workspace)" || bad "gaming-dnd not running (start: uwsm app -- ~/.config/hypr/scripts/gaming-dnd)"
+[ -f /etc/pacman.d/hooks/hypr-update-guard.hook ] && ok "pacman update guard installed" || warn "pacman update guard not installed (see README: Safety net)"
+if [ -d "$HOME/dotfiles/.git" ]; then
+  last=$(git -C "$HOME/dotfiles" log -1 --format='%cr: %s' 2>/dev/null); ok "dotfiles repo, last save $last"
+else warn "no ~/dotfiles repo"; fi
 [ -f "$HOME/.local/state/hypr-session/next.json" ] && info "session snapshot pending: restores at next login (cancel: Super+Ctrl+Shift+S)" || info "no session snapshot pending"
 
 echo "== GPU"
