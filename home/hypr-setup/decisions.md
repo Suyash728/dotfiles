@@ -121,3 +121,4 @@ Base = the old Hyprland binds, with these changes:
 - Dotfiles: ~/dotfiles git repo (copy-based; paths.txt; dots-save / dots-restore in ~/.local/bin; package lists). No secrets
   (fish_variables/*.bak excluded). Update guard pacman hook staged in hypr-setup/system/ (user installs with sudo).
 - 2026-12-05: Cheat sheet fixed (renders after resize, opens at top, glow style ~/.config/glow/r7rainz.json). Dotfiles pushed to GitHub (private Suyash728/dotfiles); dots-save auto-pushes.
+- 2026-12-05: dotfiles repo made PUBLIC (user's choice). Commit email rewritten to suyashkerkar642005@gmail.com (repo-local git config); location Navi Mumbai kept.

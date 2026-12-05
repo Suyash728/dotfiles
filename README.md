@@ -86,7 +86,7 @@ wallpapers (110 MB+), and the backups in `~/hypr-setup/backup/`.
 | `hypr-setup/doctor.sh` | Health check (read-only) |
 | `hypr-setup/restore.sh` | Undo the whole Hyprland setup |
 | `hypr-setup/system/` | Files installed outside `$HOME` with sudo (the pacman update guard) |
-| `.local/bin/dots-save`, `dots-restore` | These tools. `dots-save` pushes to GitHub (private: Suyash728/dotfiles) after each commit; the pacman-hook snapshot only commits (pushed on the next manual save) |
+| `.local/bin/dots-save`, `dots-restore` | These tools. `dots-save` pushes to GitHub (public: Suyash728/dotfiles) after each commit; the pacman-hook snapshot only commits (pushed on the next manual save) |
 | `packages-repo.txt`, `packages-aur.txt` (repo root) | Explicitly installed packages, refreshed on each save |
 
 ## Update guard (pacman hook)
