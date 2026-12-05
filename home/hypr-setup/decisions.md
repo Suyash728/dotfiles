@@ -120,3 +120,4 @@ Base = the old Hyprland binds, with these changes:
 - Recording audio verified: mic only and both (system+mic) each produced an audio track (system was verified earlier).
 - Dotfiles: ~/dotfiles git repo (copy-based; paths.txt; dots-save / dots-restore in ~/.local/bin; package lists). No secrets
   (fish_variables/*.bak excluded). Update guard pacman hook staged in hypr-setup/system/ (user installs with sudo).
+- 2026-12-05: Cheat sheet fixed (renders after resize, opens at top, glow style ~/.config/glow/r7rainz.json). Dotfiles pushed to GitHub (private Suyash728/dotfiles); dots-save auto-pushes.

@@ -17,3 +17,4 @@ Pictures/Wallpapers
 dotfiles
 .local/bin/dots-save
 .local/bin/dots-restore
+.config/glow

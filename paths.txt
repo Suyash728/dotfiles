@@ -6,6 +6,7 @@
 .config/ghostty
 .config/yazi
 .config/zathura
+.config/glow
 .config/fastfetch
 .config/starship.toml
 .config/btop/btop.conf
