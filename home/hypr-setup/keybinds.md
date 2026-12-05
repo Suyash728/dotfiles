@@ -69,12 +69,16 @@
 | Super+Scroll | Next / previous workspace |
 | Super+G | `gaming` workspace (games open here; notifications held) |
 | Super+S / Super+Alt+S | Scratchpad show-hide / send window there |
+| *(games)* | Open on the `gaming` workspace automatically |
 
 ## System
 | Keys | Action |
 |---|---|
 | Super+Alt+↑ / ↓ | Volume ±5% (works in games and on the lock screen) |
 | Super+Alt+→ / ← | Brightness ±10% |
+| Volume keys / Mute / Mic mute | Volume with on-screen popup |
+| Play-Pause / Next / Previous keys | Media control |
+| Brightness keys | Monitor brightness |
 | Super+Alt+Space | Play / pause |
 | Super+Alt+. / , | Next / previous track |
 | F8 / Super+F12 | Rotate screen |
@@ -112,12 +116,15 @@
 |---|---|
 | `y` | yazi; on quit the shell stays in that folder |
 | `z name` | Jump to a frequent folder |
+| `~/.config/hypr/scripts/hypr-session save NAME` / `restore NAME` / `list` | Named window layouts |
 | `dots-save "msg"` | Save config to GitHub |
 | `~/hypr-setup/doctor.sh` | Check the whole setup |
 
 ## yazi (Super+E)
 | Keys | Action |
 |---|---|
+| H J K L / arrows | Navigate (left = parent, right = open folder) |
+| Enter | Open with the default app |
 | Space | Select |
 | y / x / p | Copy / cut / paste |
 | d / D | Trash / delete permanently |
@@ -125,6 +132,9 @@
 | . | Hidden files on/off |
 | s / z | Search names below (fd) / jump with zoxide |
 | t | New tab |
+| / | Find in the current folder |
+| ~ | Help |
+| q | Quit |
 
 ## Dolphin (Super+Shift+E)
 | Keys | Action |
@@ -138,8 +148,14 @@
 ## Zathura (PDFs)
 | Keys | Action |
 |---|---|
+| j / k | Scroll down / up |
 | J / K | Next / previous page |
+| gg / G | First / last page |
+| / | Search (n / N = next / previous) |
+| + / - | Zoom in / out |
 | a / s | Fit page / fit width |
 | d | Two-page view |
+| r | Rotate |
 | Tab | Table of contents |
 | Ctrl+R | Dark pages on/off |
+| q | Quit |
