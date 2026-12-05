@@ -57,10 +57,10 @@ source = "custom"
 wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper.default]
-path = "/home/suyash/Pictures/Wallpapers/Purple Abstract/wallhaven-7j9wle.png"
+path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1791228753696-4ed74d67fcb0.jpg"
 
 [wallpaper.last]
-path = "/home/suyash/Pictures/Wallpapers/Purple Abstract/wallhaven-7j9wle.png"
+path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1791228753696-4ed74d67fcb0.jpg"
 
 [wallpaper.monitors.DP-1]
-path = "/home/suyash/Pictures/Wallpapers/Purple Abstract/wallhaven-7j9wle.png"
+path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1791228753696-4ed74d67fcb0.jpg"

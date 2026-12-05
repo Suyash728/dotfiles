@@ -140,5 +140,5 @@ hl.bind("F8",                    hl.dsp.exec_cmd(rotate))   -- F12 left free for
 hl.bind(mainMod .. " + F12",     hl.dsp.exec_cmd(rotate))
 
 -- Session save/restore (scripts/hypr-session; snapshots in ~/.local/state/hypr-session)
-hl.bind(mainMod .. " + CTRL + S",         hl.dsp.exec_cmd("~/.config/hypr/scripts/hypr-session save"))    -- restore once at next login
-hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/hypr-session cancel"))  -- next login starts clean
+hl.bind(mainMod .. " + CTRL + S",         hl.dsp.exec_cmd("~/.config/hypr/scripts/hypr-session toggle"))   -- restore at next login: on/off
+hl.bind(mainMod .. " + CTRL + SHIFT + S", hl.dsp.exec_cmd("~/.config/hypr/scripts/hypr-session cancel"))   -- force off

@@ -191,8 +191,8 @@ hl.workspace_rule({ workspace = "1",           monitor = MONITOR1,        defaul
 -- Belt and braces: after login, focus workspace 1 even if a game/Steam window opened first.
 hl.on("hyprland.start", function ()
     hl.dispatch(hl.dsp.focus({ workspace = 1 }))
-    -- Restore the session saved with Super+Ctrl+S (once; no snapshot = clean login)
-    hl.exec_cmd("~/.config/hypr/scripts/hypr-session autorestore")
+    -- Session: restore if Super+Ctrl+S armed it, then autosave the layout every minute
+    hl.exec_cmd("uwsm app -- ~/.config/hypr/scripts/hypr-session login")
 end)
 
 -- Autostart (Hyprland only). KDE Connect: not wanted in Hyprland (see ~/.config/autostart override).

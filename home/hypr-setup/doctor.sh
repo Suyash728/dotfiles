@@ -87,7 +87,9 @@ pgrep -f "hypr/scripts/gaming-dnd" >/dev/null && ok "gaming-dnd running (DND on 
 if [ -d "$HOME/dotfiles/.git" ]; then
   last=$(git -C "$HOME/dotfiles" log -1 --format='%cr: %s' 2>/dev/null); ok "dotfiles repo, last save $last"
 else warn "no ~/dotfiles repo"; fi
-[ -f "$HOME/.local/state/hypr-session/next.json" ] && info "session snapshot pending: restores at next login (cancel: Super+Ctrl+Shift+S)" || info "no session snapshot pending"
+pgrep -f "hypr-session login" >/dev/null && ok "session autosave running" || bad "session autosave not running (start: uwsm app -- ~/.config/hypr/scripts/hypr-session login)"
+[ -f "$HOME/.local/state/hypr-session/restore-next-login" ] && info "session restore at next login: ON (Super+Ctrl+S toggles)" || info "session restore at next login: off (Super+Ctrl+S toggles)"
+[ "$(echo "$senv" | sed -n 's/^LANG=//p')" = "en_IN.UTF-8" ] && ok "LANG=en_IN.UTF-8 (btop needs a UTF-8 locale name)" || bad "LANG is not en_IN.UTF-8 (btop fails; re-login)"
 
 echo "== GPU"
 if command -v nvidia-smi >/dev/null; then

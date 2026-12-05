@@ -122,3 +122,8 @@ Base = the old Hyprland binds, with these changes:
   (fish_variables/*.bak excluded). Update guard pacman hook staged in hypr-setup/system/ (user installs with sudo).
 - 2026-12-05: Cheat sheet fixed (renders after resize, opens at top, glow style ~/.config/glow/r7rainz.json). Dotfiles pushed to GitHub (private Suyash728/dotfiles); dots-save auto-pushes.
 - 2026-12-05: dotfiles repo made PUBLIC (user's choice). Commit email rewritten to suyashkerkar642005@gmail.com (repo-local git config); location Navi Mumbai kept.
+- 2026-12-05: **Session restore reworked** (user: "didn't retain a single window"). Cause: no snapshot was ever written before logout
+  (the folder was unchanged), so restore had nothing to load. Now `hypr-session login` (autostart) autosaves auto.json every 60 s
+  (atomic write; never overwritten by an empty desktop) and restores it at login if armed. Super+Ctrl+S = arm/disarm (flag file
+  restore-next-login). Tested: save → close → restore (KCalc + Dolphin, exact geometry) and the armed-login path.
+- 2026-12-05: btop "No UTF-8 locale detected!": LANG=en_IN has no ".UTF-8" in its name. env-hyprland exports LANG=en_IN.UTF-8.

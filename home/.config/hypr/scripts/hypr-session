@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""hypr-session: save / restore Hyprland windows (Lua config, Hyprland 0.57+).
+"""Hyprland session save/restore.
 
-  hypr-session save [NAME]     snapshot open windows (default NAME = "next")
-  hypr-session restore [NAME]  relaunch apps and put windows back (workspace, float, size, position)
-  hypr-session autorestore     login hook: restore "next" once, then archive it
-  hypr-session cancel          drop the pending "next" snapshot (next login starts clean)
-  hypr-session list            list saved snapshots
-  hypr-session show [NAME]     print what a snapshot contains
+  hypr-session login           run once per login (user.lua): restore if armed, then autosave every minute
+  hypr-session toggle          Super+Ctrl+S: turn "restore at next login" on/off
+  hypr-session cancel          turn it off
+  hypr-session status          show whether it's on + the latest autosave
+  hypr-session save NAME       save a named layout;  restore NAME = bring it back now
+  hypr-session list / show [NAME]
   add --dry-run to restore to only print the plan.
 
-Super+Ctrl+S = save "next" (restored once at the next login). Super+Ctrl+Shift+S = cancel.
-Snapshots live in ~/.local/state/hypr-session/. Games, dialogs and helper windows are skipped.
-Apps that restore their own windows (Firefox, Chromium, VS Code, ...) are launched once; terminals
-and file managers are launched once per saved window.
+The latest layout is always in ~/.local/state/hypr-session/auto.json (refreshed every minute; an empty desktop
+never overwrites it). Games, dialogs and helper windows are skipped. Apps that restore their own windows
+(Firefox, Chromium, VS Code, ...) are launched once; terminals and file managers once per saved window.
+Log: ~/.local/state/hypr-session/restore.log
 """
 import configparser, json, os, re, subprocess, sys, time
 from pathlib import Path
@@ -138,7 +138,9 @@ def save(name):
     data = {"saved": time.strftime("%F %T"), "active_workspace":
             json.loads(sh("hyprctl", "-j", "activeworkspace").stdout or "{}").get("name", "1"),
             "windows": wins}
-    (STATE / f"{name}.json").write_text(json.dumps(data, indent=2))
+    tmp = STATE / f".{name}.json.tmp"
+    tmp.write_text(json.dumps(data, indent=2))
+    tmp.replace(STATE / f"{name}.json")      # atomic: a crash never leaves a half-written snapshot
     return wins
 
 
@@ -255,39 +257,74 @@ def restore(name, dry=False):
     return len(placed)
 
 
+ARMED = STATE / "restore-next-login"
+AUTOSAVE_EVERY = 60  # seconds
+
+
+def hypr_alive():
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+    run = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    return bool(sig) and Path(f"{run}/hypr/{sig}/.socket2.sock").exists()
+
+
+def login():
+    """Started once per login (user.lua). Restore if armed, then autosave every minute."""
+    log("login: started" + (" (restore armed)" if ARMED.exists() else " (restore not armed)"))
+    if ARMED.exists() and (STATE / "auto.json").exists():
+        time.sleep(4)  # let Noctalia, portals and the tray settle
+        try:
+            restore("auto")
+        except Exception as e:  # noqa: BLE001
+            log(f"login: restore failed: {e!r}")
+            notify("Session restore failed", str(e))
+        (STATE / "auto.json").replace(STATE / "last-restored.json")
+        ARMED.unlink(missing_ok=True)
+        time.sleep(30)  # restored apps are still starting; don't snapshot a half-open session
+    while hypr_alive():
+        try:
+            if any(not SKIP.match(c.get("class") or "") for c in clients()):
+                save("auto")   # empty desktop (e.g. during logout) never overwrites the last good snapshot
+        except Exception as e:  # noqa: BLE001
+            log(f"autosave failed: {e!r}")
+        time.sleep(AUTOSAVE_EVERY)
+    log("login: Hyprland gone, autosave stopped")
+
+
 def main():
     a = sys.argv[1:]
-    cmd = a[0] if a else "list"
+    cmd = a[0] if a else "status"
     dry = "--dry-run" in a
     a = [x for x in a if x != "--dry-run"]
-    name = a[1] if len(a) > 1 else "next"
-    if cmd == "save":
-        wins = save(name)
-        if name == "next":
-            notify("Session saved", f"{len(wins)} windows will come back at your next login.\nSuper+Ctrl+Shift+S cancels.")
+    name = a[1] if len(a) > 1 else None
+    if cmd == "login":
+        login()
+    elif cmd == "toggle":                      # Super+Ctrl+S
+        if ARMED.exists():
+            ARMED.unlink(); notify("Session restore: OFF", "Next login starts clean.")
         else:
-            notify(f"Layout '{name}' saved", f"{len(wins)} windows")
+            STATE.mkdir(parents=True, exist_ok=True); ARMED.touch()
+            n = len(save("auto"))
+            notify("Session restore: ON", f"Your windows ({n} now, kept up to date every minute) come back at the next login.\nSuper+Ctrl+S again turns it off.")
+    elif cmd == "cancel":
+        ARMED.unlink(missing_ok=True); notify("Session restore: OFF", "Next login starts clean.")
+    elif cmd == "status":
+        auto = STATE / "auto.json"
+        print("restore at next login:", "ON" if ARMED.exists() else "off")
+        if auto.exists():
+            d = json.loads(auto.read_text()); print(f"latest autosave: {d['saved']}, {len(d['windows'])} windows")
+    elif cmd == "save":
+        if not name:
+            print("usage: hypr-session save NAME"); return 1
+        wins = save(name); notify(f"Layout '{name}' saved", f"{len(wins)} windows")
         print(f"saved {len(wins)} windows to {STATE / (name + '.json')}")
     elif cmd == "restore":
-        restore(name, dry)
-    elif cmd == "autorestore":
-        p = STATE / "next.json"
-        if p.exists():
-            time.sleep(4)  # let Noctalia, portals and the tray settle
-            restore("next")
-            p.rename(STATE / "last-restored.json")
-    elif cmd == "cancel":
-        p = STATE / "next.json"
-        if p.exists():
-            p.rename(STATE / "cancelled.json"); notify("Session restore cancelled", "Next login starts clean.")
-        else:
-            notify("Nothing to cancel", "No session is pending.")
+        restore(name or "auto", dry)
     elif cmd == "list":
         for p in sorted(STATE.glob("*.json")):
             d = json.loads(p.read_text())
             print(f"{p.stem:16} {len(d['windows']):3} windows  saved {d['saved']}")
     elif cmd == "show":
-        restore(name, dry=True)
+        restore(name or "auto", dry=True)
     else:
         print(__doc__); return 1
     return 0

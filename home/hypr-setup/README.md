@@ -93,15 +93,16 @@ Full table: [`keybinds.md`](keybinds.md). The essentials:
 | Super+Alt+↑↓ | Volume ±5 | Super+Alt+→← | Brightness ±10 (DDC) |
 | Super+Alt+Space | Play / pause | Super+Alt+. / , | Next / previous track |
 | Super+N | Night light force | F8 / Super+F12 | Rotate screen |
-| Super+Ctrl+S | Save session for next login | Super+Ctrl+Shift+S | Cancel it |
+| Super+Ctrl+S | Session restore at next login on/off | Super+Ctrl+Shift+S | Force it off |
 | Super+Shift+M | Exit Hyprland | Super+Escape | Click to kill a window |
 
 ## Features worth knowing
 
-- **Session restore:** Super+Ctrl+S saves all windows. At the next login they come back once, onto their workspaces,
-  with floating windows at their exact size and position. Named layouts: `~/.config/hypr/scripts/hypr-session save work`
-  / `restore work` / `list` / `show work`. Log: `~/.local/state/hypr-session/restore.log`.
-  Games and dialogs are skipped. Browsers restore their own tabs. Terminals reopen in the same folder.
+- **Session restore:** your window layout is autosaved every minute (`~/.local/state/hypr-session/auto.json`; an empty
+  desktop never overwrites it). **Super+Ctrl+S** turns "restore at next login" on or off, with a notification. At the next login
+  the latest layout comes back once, then it switches itself off. Floating windows return at their exact size and position.
+  `hypr-session status` shows the state. Named layouts: `hypr-session save work` / `restore work` / `list`.
+  Games and dialogs are skipped. Browsers restore their own tabs. Terminals reopen in the same folder. Log: `restore.log`.
 - **Screenshots:** copied to the clipboard, saved in `~/Pictures/Screenshots`, and opened in swash to annotate.
 - **Recordings:** `~/Videos/Recordings` (gpu-screen-recorder, h264, 60 fps). Press the same key again to stop.
 - **Night light:** automatic sunset → sunrise (Navi Mumbai), 4000 K. Bar moon button: click = schedule, right-click = force.

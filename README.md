@@ -35,8 +35,8 @@ wallpapers (110 MB+), and the backups in `~/hypr-setup/backup/`.
 | `config/variables.lua` | Stock, with edits: `MONITOR1 = "DP-1"`, `TERMINAL = "ghostty"` |
 | `config/binds.lua` | CachyOS keybinds, **not loaded** (kept for reference) |
 | `config/user-binds.lua` | **All my keybinds** |
-| `config/user.lua` | **My rice and overrides**: monitor (180 Hz, VRR fullscreen-only, tearing off, auto-HDR off), input, look (blur, shadows, rounding, animations), window rules (yazi/cheat-sheet/swash floating), workspace 1 at login, autostart (Steam, Discord, Telegram, gaming-dnd, session restore) |
-| `scripts/hypr-session` | Session save/restore (Super+Ctrl+S): windows back on their workspaces at the next login |
+| `config/user.lua` | **My rice and overrides**: monitor (180 Hz, VRR fullscreen-only, tearing off, auto-HDR off), input, look (blur, shadows, rounding, animations), window rules (yazi/cheat-sheet/swash floating), workspace 1 at login, autostart (Steam, Discord, Telegram, gaming-dnd, session autosave/restore) |
+| `scripts/hypr-session` | Session restore: layout autosaved every minute; Super+Ctrl+S = restore it at the next login (on/off) |
 | `scripts/gaming-dnd` | Do Not Disturb only on the `gaming` workspace, plus a "while you were gaming" summary |
 | `scripts/rec-audio.sh` | Recording audio toggles (system / mic) |
 | `scripts/toggle-rotation.sh` | Rotate the screen (F8 / Super+F12) |
@@ -47,7 +47,7 @@ wallpapers (110 MB+), and the backups in `~/hypr-setup/backup/`.
 | File | Controls |
 |---|---|
 | `env` | CachyOS stock session env |
-| `env-hyprland` | **My env**: NVIDIA vars, cursor (macOS), `GTK_THEME=adw-gtk3-dark`, `XDG_MENU_PREFIX=arch-` (Open With menus), `XDG_CONFIG_DIRS` with kdedefaults, `QT_QPA_PLATFORMTHEME=kde`, `TERM` |
+| `env-hyprland` | **My env**: NVIDIA vars, cursor (macOS), `GTK_THEME=adw-gtk3-dark`, `XDG_MENU_PREFIX=arch-` (Open With menus), `XDG_CONFIG_DIRS` with kdedefaults, `QT_QPA_PLATFORMTHEME=kde`, `TERM`, `LANG=en_IN.UTF-8` |
 
 ### Noctalia shell
 | File | Controls |

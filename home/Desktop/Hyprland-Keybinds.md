@@ -81,8 +81,8 @@
 | Super+Alt+Space | Play / pause (global) |
 | Super+Alt+. / Super+Alt+, | Next / previous track (global) |
 | F8 / Super+F12 | Rotate screen (landscape ↔ portrait) |
-| Super+Ctrl+S | Save session: windows come back at the next login |
-| Super+Ctrl+Shift+S | Cancel the saved session |
+| Super+Ctrl+S | Session restore at next login: on/off (layout autosaved every minute) |
+| Super+Ctrl+Shift+S | Session restore: force off |
 
 ## Top bar (mouse)
 | Where | Action |

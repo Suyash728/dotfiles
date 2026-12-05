@@ -38,3 +38,7 @@ export XDG_CONFIG_DIRS="$HOME/.config/kdedefaults:/etc/xdg"
 # KDE apps (Dolphin, Kate, Okular...) got a white background with pale text. "kde" = exactly the
 # KDE look (Gently dark scheme, Breeze style, candy-icons via kdedefaults on XDG_CONFIG_DIRS).
 export QT_QPA_PLATFORMTHEME=kde
+
+# --- Locale (2026-12-05): system LANG is "en_IN" (UTF-8 underneath, but the name lacks ".UTF-8"),
+# so btop refused to start ("No UTF-8 locale detected!"). Same locale, explicit charset.
+export LANG=en_IN.UTF-8
