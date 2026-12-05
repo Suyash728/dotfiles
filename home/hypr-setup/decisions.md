@@ -127,3 +127,4 @@ Base = the old Hyprland binds, with these changes:
   (atomic write; never overwritten by an empty desktop) and restores it at login if armed. Super+Ctrl+S = arm/disarm (flag file
   restore-next-login). Tested: save → close → restore (KCalc + Dolphin, exact geometry) and the armed-login path.
 - 2026-12-05: btop "No UTF-8 locale detected!": LANG=en_IN has no ".UTF-8" in its name. env-hyprland exports LANG=en_IN.UTF-8.
+- 2026-12-05: Super+F1 cheat sheet rewritten: added launcher modes (/calc /emo /win /wall /pan /session), Ghostty tabs/splits, Dolphin; removed obvious keys (arrows/Enter/q, hardware media/volume keys, j/k). hypr-setup/keybinds.md is now an exact copy.

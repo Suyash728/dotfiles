@@ -1,12 +1,13 @@
-# Hyprland keybinds (source: ~/.config/hypr/config/user-binds.lua)
+# Hyprland Keybinds
+
+`Super` = Windows key · binds: `~/.config/hypr/config/user-binds.lua` · `q` closes this sheet
 
 ## Apps
 | Keys | Action |
 |---|---|
 | Super+Q / Super+Enter | Ghostty |
 | Super+B | Firefox |
-| Super+E | yazi (floating Ghostty) |
-| Super+Shift+E | Dolphin |
+| Super+E / Super+Shift+E | yazi (floating) / Dolphin |
 | Ctrl+Shift+Esc | btop |
 
 ## Noctalia
@@ -16,65 +17,129 @@
 | Super+. | Emoji picker |
 | Super+V | Clipboard history |
 | Super+W | Wallpaper picker |
+| Super+X / Super+A | Control centre / notifications |
+| Super+Z | Noctalia settings |
 | Super+N | Night light force on/off |
 | Super+L | Lock |
-| Super+Z | Noctalia settings |
-| Super+X | Control centre |
-| Super+A | Notifications |
 | Super+Alt+C | Power menu |
-| Super+Tab | Window switcher |
-| Super+F1 | This keybind cheat sheet (q to close) |
-| Alt+Tab | Cycle windows |
+| Super+Tab / Alt+Tab | Window switcher / cycle windows |
 
-## Screenshots / recording
+## Launcher modes (type in the launcher)
+| Type | Does |
+|---|---|
+| `/` | List all modes |
+| `/calc 2*3.5` | Calculator (also currency conversion) |
+| `/emo heart` | Emoji |
+| `/win name` | Jump to an open window |
+| `/wall` | Wallpapers |
+| `/pan` | Open any Noctalia panel |
+| `/session` | Lock / log out / reboot / shut down |
+
+## Screenshots & recording
 | Keys | Action |
 |---|---|
-| Print / Super+Shift+S | Region screenshot (clipboard + ~/Pictures/Screenshots + swash) |
-| Super+Print | Full-screen screenshot |
-| Alt+Print | Focused-window screenshot |
+| Print / Super+Shift+S | Region screenshot → clipboard + file + annotate |
+| Super+Print / Alt+Print | Full screen / focused window |
 | Super+Shift+R | Record region (press again to stop) |
 | Super+Ctrl+R | Record whole monitor |
-| Super+Alt+R | Record via portal picker (window/screen) |
-| Super+Alt+A / Super+Alt+M | Toggle system audio / mic for recordings |
-| Super+Shift+P | Colour picker (hyprpicker) |
+| Super+Alt+R | Record via picker (window or screen) |
+| Super+Alt+A / Super+Alt+M | Recording: system audio / mic on-off |
+| Super+Shift+P | Colour picker (copies hex) |
 
 ## Windows
 | Keys | Action |
 |---|---|
-| Super+C | Close window |
-| Super+Escape | Click a window to kill it |
-| Super+Shift+M | Exit Hyprland |
-| Super+F | Fullscreen |
-| Super+D | Maximise (keeps bar and gaps) |
-| Super+T | Toggle floating |
+| Super+C | Close |
+| Super+Escape | Click a window to force-kill it |
+| Super+F / Super+D | Fullscreen / maximise (keeps bar) |
+| Super+T | Float on/off |
 | Super+P | Pseudo-tile |
-| Super+\ | Toggle split direction |
-| Super+Arrows / H J K | Focus (Super+L is lock, so use Super+Right) |
-| Super+Shift+Arrows / H J K L | Move window |
-| Super+Ctrl+Arrows / H J K L | Resize (hold to repeat) |
-| Super+Left drag / Right drag | Move / resize with the mouse |
+| Super+\ | Flip split direction |
+| Super+Arrows / H J K | Focus (Super+L is lock) |
+| Super+Shift+Arrows / HJKL | Move window |
+| Super+Ctrl+Arrows / HJKL | Resize (hold) |
+| Super + left / right drag | Move / resize with the mouse |
 | Super+- / Super+= | Zoom out / in |
+| Super+Shift+M | Log out of Hyprland |
 
 ## Workspaces
 | Keys | Action |
 |---|---|
-| Super+1–0 | Go to workspace 1–10 |
-| Super+Shift+1–0 | Move window to workspace 1–10 |
+| Super+1…0 / Super+Shift+1…0 | Go to / send window to workspace 1–10 |
 | Super+Scroll | Next / previous workspace |
-| Super+G | Go to the `gaming` workspace (notifications held while there) |
-| Super+S | Scratchpad show/hide |
-| Super+Alt+S | Move window to scratchpad |
+| Super+G | `gaming` workspace (games open here; notifications held) |
+| Super+S / Super+Alt+S | Scratchpad show-hide / send window there |
 
-## Hardware / system
+## System
 | Keys | Action |
 |---|---|
-| Volume keys, Mute, Mic mute | Noctalia volume with on-screen popup |
-| Play/Pause, Next, Prev | Media control |
-| Brightness keys | Brightness (DDC) |
-| Super+Alt+Up / Down | Volume ±5% (works in games and on the lock screen) |
-| Super+Alt+Right / Left | Brightness ±10% |
-| Super+Alt+Space | Play / pause (global) |
-| Super+Alt+. / Super+Alt+, | Next / previous track (global) |
-| F8 / Super+F12 | Rotate landscape ↔ portrait |
-| Super+Ctrl+S | Session restore at next login: on/off (layout autosaved every minute) |
-| Super+Ctrl+Shift+S | Session restore: force off |
+| Super+Alt+↑ / ↓ | Volume ±5% (works in games and on the lock screen) |
+| Super+Alt+→ / ← | Brightness ±10% |
+| Super+Alt+Space | Play / pause |
+| Super+Alt+. / , | Next / previous track |
+| F8 / Super+F12 | Rotate screen |
+| Super+Ctrl+S | Restore windows at next login: on/off |
+| Super+Ctrl+Shift+S | …force off |
+| Super+F1 | This sheet |
+
+## Top bar (mouse)
+| Where | Action |
+|---|---|
+| Home button | Control centre |
+| CPU/RAM, GPU/VRAM pills | Hover = %, click = btop |
+| Moon | Click = schedule on/off, right-click = force |
+| Coffee cup | Caffeine: screen stays awake until clicked again |
+| Recorder | Start / stop recording |
+
+## Ghostty
+| Keys | Action |
+|---|---|
+| Ctrl+Shift+C / V | Copy / paste |
+| Ctrl+Shift+T / Ctrl+Shift+W | New tab / close tab |
+| Alt+1…8 / Ctrl+Tab | Go to tab / next tab |
+| Ctrl+Shift+O / Ctrl+Shift+E | Split right / split down |
+| Ctrl+Alt+Arrows | Move between splits |
+| Super+Ctrl+Shift+Arrows | Resize split |
+| Ctrl+Shift+Enter | Zoom the current split |
+| Ctrl+Shift+F | Search scrollback |
+| Ctrl+Shift+↑ / ↓ | Jump to previous / next prompt |
+| Ctrl+Shift+P | Command palette |
+| Ctrl+= / Ctrl+- / Ctrl+0 | Font bigger / smaller / reset |
+| Ctrl+Shift+, | Reload Ghostty config |
+
+## Shell (fish)
+| Type | Does |
+|---|---|
+| `y` | yazi; on quit the shell stays in that folder |
+| `z name` | Jump to a frequent folder |
+| `dots-save "msg"` | Save config to GitHub |
+| `~/hypr-setup/doctor.sh` | Check the whole setup |
+
+## yazi (Super+E)
+| Keys | Action |
+|---|---|
+| Space | Select |
+| y / x / p | Copy / cut / paste |
+| d / D | Trash / delete permanently |
+| a / r | New file (end with `/` = folder) / rename |
+| . | Hidden files on/off |
+| s / z | Search names below (fd) / jump with zoxide |
+| t | New tab |
+
+## Dolphin (Super+Shift+E)
+| Keys | Action |
+|---|---|
+| F3 | Split view |
+| F4 | Terminal panel |
+| Ctrl+L | Type a path |
+| Ctrl+H | Hidden files on/off |
+| Ctrl+T | New tab |
+
+## Zathura (PDFs)
+| Keys | Action |
+|---|---|
+| J / K | Next / previous page |
+| a / s | Fit page / fit width |
+| d | Two-page view |
+| Tab | Table of contents |
+| Ctrl+R | Dark pages on/off |
