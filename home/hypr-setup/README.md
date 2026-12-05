@@ -113,7 +113,7 @@ Full table: [`keybinds.md`](keybinds.md). The essentials:
 - **Gaming DND:** on the `gaming` workspace, notification popups are held (`scripts/gaming-dnd`). They still go to the bell.
   When you leave, a "While you were gaming: N notifications (Discord, …)" toast appears. Fullscreen video elsewhere is not affected.
   A DND you turned on yourself is left alone. Log: `~/.local/state/hypr-session/gaming-dnd.log`.
-- **Wallpapers:** Super+W picker on `~/Pictures/Wallpapers` (Purple Abstract/, Unsplash/, Earth View/, owl). Rotates randomly every
+- **Wallpapers:** Super+W picker on `~/Pictures/Wallpapers` (12 purple/violet abstract wallhaven images + the Noctalia owl; Variety images removed 2026-12-06). Rotates randomly every
   30 min, paused while something is fullscreen. Drop new images into that folder.
 - **Theme everywhere:** the R7rainz palette drives the bar, Ghostty, btop, Firefox (Pywalfox), **KDE/Qt apps** (Noctalia writes the
   `noctalia` KDE colour scheme into `kdeglobals`) and **GTK apps** (`gtk-3.0/4.0/noctalia.css`). Change the palette and everything follows.
