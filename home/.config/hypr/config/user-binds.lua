@@ -17,7 +17,7 @@ hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(term))
 hl.bind(mainMod .. " + B",      hl.dsp.exec_cmd(app .. BROWSER))
 hl.bind(mainMod .. " + E",         hl.dsp.exec_cmd(term .. " --class=dev.yazi.files --title=yazi -e yazi"))   -- yazi (terminal file manager)
 hl.bind(mainMod .. " + SHIFT + E", hl.dsp.exec_cmd(app .. FILE_MANAGER))                                       -- Dolphin
-hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(term .. " -e btop"))   -- CachyOS
+hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(term .. " --class=dev.btop --title=btop -e btop --force-utf"))   -- CachyOS (--force-utf: locale is en_IN, see decisions.md)
 
 -------------------
 ---- NOCTALIA -----

@@ -43,7 +43,7 @@ widget_order = [ "lockscreen-login-box@DP-1" ]
 audio_source = "default_output"
 
 [plugins]
-enabled = [ "local/statbars", "noctalia/screen_recorder", "local/wintitle" ]
+enabled = [ "noctalia/screen_recorder", "local/wintitle", "local/statbars" ]
 
 [shell]
 telemetry_enabled = true
@@ -57,10 +57,10 @@ source = "custom"
 wallpaper_scheme = "m3-tonal-spot"
 
 [wallpaper.default]
-path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1791228753696-4ed74d67fcb0.jpg"
+path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1735809489088-ead6b62e5ac5.jpg"
 
 [wallpaper.last]
-path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1791228753696-4ed74d67fcb0.jpg"
+path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1735809489088-ead6b62e5ac5.jpg"
 
 [wallpaper.monitors.DP-1]
-path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1791228753696-4ed74d67fcb0.jpg"
+path = "/home/suyash/Pictures/Wallpapers/Unsplash/photo-1735809489088-ead6b62e5ac5.jpg"

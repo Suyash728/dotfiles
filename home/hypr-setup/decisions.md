@@ -128,3 +128,7 @@ Base = the old Hyprland binds, with these changes:
   restore-next-login). Tested: save → close → restore (KCalc + Dolphin, exact geometry) and the armed-login path.
 - 2026-12-05: btop "No UTF-8 locale detected!": LANG=en_IN has no ".UTF-8" in its name. env-hyprland exports LANG=en_IN.UTF-8.
 - 2026-12-05: Super+F1 cheat sheet rewritten: added launcher modes (/calc /emo /win /wall /pan /session), Ghostty tabs/splits, Dolphin; removed obvious keys (arrows/Enter/q, hardware media/volume keys, j/k). hypr-setup/keybinds.md is now an exact copy.
+- 2026-12-05: Cheat sheet trimmed to the user's picks (no Apps / launcher / workspace-switch / volume-media rows) and rendered by
+  scripts/cheatsheet.py in columns (picks the fewest columns that fit the window height; window 2440x1150). Glow no longer used for it.
+- 2026-12-05: btop still failed from Ctrl+Shift+Esc / stat pills: Ghostty is one shared process started before the LANG fix, so new
+  windows keep LANG=en_IN. Launchers now run `btop --force-utf` (works regardless of locale), in a floating 1400x900 window (class dev.btop).

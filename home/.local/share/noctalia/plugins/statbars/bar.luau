@@ -53,5 +53,5 @@ function update()
 end
 
 function onClick()
-  noctalia.runAsync("uwsm app -- ghostty -e btop")
+  noctalia.runAsync("uwsm app -- ghostty --class=dev.btop --title=btop -e btop --force-utf")
 end

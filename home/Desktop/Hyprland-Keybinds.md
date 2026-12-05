@@ -2,25 +2,12 @@
 
 `Super` = Windows key · binds: `~/.config/hypr/config/user-binds.lua` · `q` closes this sheet
 
-## Apps
-| Keys | Action |
-|---|---|
-| Super+Q / Super+Enter | Ghostty |
-| Super+B | Firefox |
-| Super+E / Super+Shift+E | yazi (floating) / Dolphin |
-| Ctrl+Shift+Esc | btop |
-
 ## Noctalia
 | Keys | Action |
 |---|---|
-| Super+R / Super+Space / Alt+Space | Launcher |
-| Super+. | Emoji picker |
-| Super+V | Clipboard history |
-| Super+W | Wallpaper picker |
 | Super+X / Super+A | Control centre / notifications |
 | Super+Z | Noctalia settings |
 | Super+N | Night light force on/off |
-| Super+L | Lock |
 | Super+Alt+C | Power menu |
 | Super+Tab / Alt+Tab | Window switcher / cycle windows |
 
@@ -49,12 +36,11 @@
 ## Windows
 | Keys | Action |
 |---|---|
-| Super+C | Close |
-| Super+Escape | Click a window to force-kill it |
+| Super+Escape | Kill mode: click a frozen window to force-kill it; Escape cancels |
 | Super+F / Super+D | Fullscreen / maximise (keeps bar) |
 | Super+T | Float on/off |
-| Super+P | Pseudo-tile |
-| Super+\ | Flip split direction |
+| Super+P | Pseudo-tile: window keeps its own size, centred in its tile |
+| Super+\ | Flip the split: side by side ↔ stacked |
 | Super+Arrows / H J K | Focus (Super+L is lock) |
 | Super+Shift+Arrows / HJKL | Move window |
 | Super+Ctrl+Arrows / HJKL | Resize (hold) |
@@ -62,25 +48,16 @@
 | Super+- / Super+= | Zoom out / in |
 | Super+Shift+M | Log out of Hyprland |
 
-## Workspaces
+## Scratchpad
 | Keys | Action |
 |---|---|
-| Super+1…0 / Super+Shift+1…0 | Go to / send window to workspace 1–10 |
-| Super+Scroll | Next / previous workspace |
-| Super+G | `gaming` workspace (games open here; notifications held) |
-| Super+S / Super+Alt+S | Scratchpad show-hide / send window there |
-| *(games)* | Open on the `gaming` workspace automatically |
+| Super+Alt+S | Hide this window in the scratchpad |
+| Super+S | Scratchpad over any workspace (again = hide) |
+| …then Super+Shift+1…0 | Take it back out to a workspace |
 
 ## System
 | Keys | Action |
 |---|---|
-| Super+Alt+↑ / ↓ | Volume ±5% (works in games and on the lock screen) |
-| Super+Alt+→ / ← | Brightness ±10% |
-| Volume keys / Mute / Mic mute | Volume with on-screen popup |
-| Play-Pause / Next / Previous keys | Media control |
-| Brightness keys | Monitor brightness |
-| Super+Alt+Space | Play / pause |
-| Super+Alt+. / , | Next / previous track |
 | F8 / Super+F12 | Rotate screen |
 | Super+Ctrl+S | Restore windows at next login: on/off |
 | Super+Ctrl+Shift+S | …force off |
@@ -116,7 +93,7 @@
 |---|---|
 | `y` | yazi; on quit the shell stays in that folder |
 | `z name` | Jump to a frequent folder |
-| `~/.config/hypr/scripts/hypr-session save NAME` / `restore NAME` / `list` | Named window layouts |
+| `hypr-session save/restore NAME`, `list` | Named window layouts (script in ~/.config/hypr/scripts) |
 | `dots-save "msg"` | Save config to GitHub |
 | `~/hypr-setup/doctor.sh` | Check the whole setup |
 

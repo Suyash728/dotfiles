@@ -40,7 +40,7 @@ wallpapers (110 MB+), and the backups in `~/hypr-setup/backup/`.
 | `scripts/gaming-dnd` | Do Not Disturb only on the `gaming` workspace, plus a "while you were gaming" summary |
 | `scripts/rec-audio.sh` | Recording audio toggles (system / mic) |
 | `scripts/toggle-rotation.sh` | Rotate the screen (F8 / Super+F12) |
-| `scripts/cheatsheet.sh` | Super+F1 keybind cheat sheet |
+| `scripts/cheatsheet.sh`, `cheatsheet.py` | Super+F1 keybind cheat sheet: renders `~/Desktop/Hyprland-Keybinds.md` in side-by-side columns that fit the window |
 | `xdph.conf` | Screen-share portal (Hyprland) |
 
 ### Session environment: `home/.config/uwsm/`
@@ -65,7 +65,7 @@ wallpapers (110 MB+), and the backups in `~/hypr-setup/backup/`.
 | `.config/ghostty/config.ghostty` | Terminal: font, Noctalia theme, keys (Ctrl+Enter unbound) |
 | `.config/yazi/` | yazi file manager (Super+E) + palette theme |
 | `.config/zathura/zathurarc` | PDF reader + palette colours |
-| `.config/glow/r7rainz.json` | Markdown colours for the Super+F1 cheat sheet |
+| `.config/glow/r7rainz.json` | glow Markdown colours (palette) |
 | `.config/fastfetch/config.jsonc` | fastfetch layout (CachyOS logo, icons, memory/VRAM/disk bars) |
 | `.config/starship.toml` | Shell prompt |
 | `.config/fish/` | `config.fish`, `conf.d/` (starship, zoxide), `functions/` (`y` = yazi with cd on quit) |

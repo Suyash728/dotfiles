@@ -18,3 +18,4 @@ dotfiles
 .local/bin/dots-save
 .local/bin/dots-restore
 .config/glow
+/home/suyash/.config/hypr/scripts/cheatsheet.py

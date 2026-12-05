@@ -203,8 +203,11 @@ hl.on("hyprland.start", function ()
     hl.exec_cmd("uwsm app -- ~/.config/hypr/scripts/gaming-dnd")   -- DND only on the gaming workspace
 end)
 
--- yazi (Super+Shift+E): floating file-manager window
+-- yazi (Super+E): floating file-manager window
 hl.window_rule({ name = "yazi-float", match = { class = "^(dev\\.yazi\\.files)$" }, float = true, size = { 1500, 900 }, center = true })
 
 -- Super+F1 keybind cheat sheet: floating, centred
-hl.window_rule({ name = "cheatsheet-float", match = { class = "^(dev\\.cheatsheet)$" }, float = true, size = { 1200, 1000 }, center = true })
+hl.window_rule({ name = "cheatsheet-float", match = { class = "^(dev\\.cheatsheet)$" }, float = true, size = { 2440, 1150 }, center = true })
+
+-- btop (Ctrl+Shift+Esc, or click a stat pill): floating, big enough for btop's minimum 80x36
+hl.window_rule({ name = "btop-float", match = { class = "^(dev\\.btop)$" }, float = true, size = { 1400, 900 }, center = true })
