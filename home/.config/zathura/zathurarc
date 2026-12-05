@@ -1,0 +1,38 @@
+# zathura: keyboard PDF reader (Hyprland default for PDF/EPUB). R7rainz palette.
+# Keys: j/k scroll · J/K page · gg/G first/last · / search · n/N next/prev · +/- zoom · a/s fit page/width
+#       d two-page · r rotate · Tab outline · Ctrl+R toggle dark recolour · o open · q quit
+set selection-clipboard clipboard     # selected text goes to the normal clipboard (Ctrl+V)
+set adjust-open         width
+set guioptions          "s"           # status bar (file, page x/y); "" hides it
+set font                "JetBrainsMono Nerd Font 11"
+set window-title-basename true
+set scroll-step         80
+
+set default-bg          "#141316"
+set default-fg          "#e6e1e6"
+set statusbar-bg        "#1d1b1f"
+set statusbar-fg        "#e6e1e6"
+set inputbar-bg         "#1d1b1f"
+set inputbar-fg         "#eeb8cb"
+set notification-bg     "#1d1b1f"
+set notification-fg     "#e6e1e6"
+set notification-error-bg "#ffb4ab"
+set notification-error-fg "#690005"
+set notification-warning-bg "#eeb8cb"
+set notification-warning-fg "#4a2533"
+set highlight-color     "rgba(238,184,203,0.35)"
+set highlight-active-color "rgba(203,190,255,0.55)"
+set completion-bg       "#1d1b1f"
+set completion-fg       "#e6e1e6"
+set completion-highlight-bg "#eeb8cb"
+set completion-highlight-fg "#4a2533"
+set index-bg            "#141316"
+set index-fg            "#e6e1e6"
+set index-active-bg     "#eeb8cb"
+set index-active-fg     "#4a2533"
+
+# Dark mode for pages (Ctrl+R toggles). Off by default so documents look as printed.
+set recolor             false
+set recolor-keephue     true
+set recolor-darkcolor   "#e6e1e6"
+set recolor-lightcolor  "#141316"

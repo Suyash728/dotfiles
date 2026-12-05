@@ -1,0 +1,13 @@
+# Hyprland-only default apps (XDG spec: <desktop>-mimeapps.list wins over mimeapps.list when
+# XDG_CURRENT_DESKTOP=Hyprland). KDE never reads this file and keeps ~/.config/mimeapps.list.
+[Default Applications]
+application/pdf=org.pwmt.zathura-pdf-mupdf.desktop;
+application/epub+zip=org.pwmt.zathura-pdf-mupdf.desktop;
+application/oxps=org.pwmt.zathura-pdf-mupdf.desktop;
+application/x-fictionbook=org.pwmt.zathura-pdf-mupdf.desktop;
+application/x-mobipocket-ebook=org.pwmt.zathura-pdf-mupdf.desktop;
+text/plain=org.kde.kate.desktop;
+text/markdown=org.kde.kate.desktop;
+text/x-markdown=org.kde.kate.desktop;
+text/x-log=org.kde.kate.desktop;
+application/x-zerosize=org.kde.kate.desktop;

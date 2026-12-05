@@ -1,0 +1,12 @@
+{
+  "settings": {
+    "mode": {
+      "label": "Stats",
+      "sys": "CPU / RAM / swap",
+      "gpu": "GPU / VRAM"
+    },
+    "bar_width": {
+      "label": "Bar width (px)"
+    }
+  }
+}

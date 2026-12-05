@@ -1,0 +1,40 @@
+# Hyprland-only environment (uwsm). Loaded after ~/.config/uwsm/env (CachyOS stock).
+# KDE/Plasma never reads this file.
+
+# --- NVIDIA (wiki.hypr.land/Nvidia, checked 2026-12-04) ---
+export LIBVA_DRIVER_NAME=nvidia
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+export NVD_BACKEND=direct
+# ELECTRON_OZONE_PLATFORM_HINT=auto is already set in ./env
+
+# --- Ported from CachyOS /etc/profile.d/Hyprland.sh (NVIDIA-only systems) ---
+export GBM_BACKEND=nvidia-drm
+export EGL_PLATFORM=wayland
+
+# --- Cursor: apple_cursor (macOS). XCursor-only theme, so no HYPRCURSOR_THEME;
+# Hyprland then falls back to XCursor. Overrides breeze from environment.d here only.
+unset HYPRCURSOR_THEME HYPRCURSOR_SIZE
+export XCURSOR_THEME=macOS
+export XCURSOR_SIZE=24
+
+# --- GTK (Hyprland only): dark libadwaita-style theme without touching shared gtk-3.0/gtk-4.0
+export GTK_THEME=adw-gtk3-dark
+
+# --- TERM: CachyOS env sets xterm-kitty; kitty is removed, so use a generic value.
+# (Ghostty sets its own TERM inside its windows.)
+export TERM=xterm-256color
+
+# --- Dolphin "Open With" (Phase 5): uwsm defaults XDG_MENU_PREFIX to "hyprland-", but there is
+# no /etc/xdg/menus/hyprland-applications.menu, so KDE apps see an empty app menu.
+# Use Arch's menu (archlinux-xdg-menu). After changing: run kbuildsycoca6.
+export XDG_MENU_PREFIX=arch-
+
+# --- KDE defaults (Phase 8 fix): Plasma puts ~/.config/kdedefaults (Look-and-Feel defaults, e.g.
+# icon theme candy-icons) on XDG_CONFIG_DIRS. Without it, kded6 (started by Dolphin etc. in
+# Hyprland) synced "breeze" into the shared gtk-3.0/gtk-4.0 settings. Same value as Plasma uses.
+export XDG_CONFIG_DIRS="$HOME/.config/kdedefaults:/etc/xdg"
+
+# --- Qt theme (2026-12-05): KDE's platform theme instead of qt6ct (set in ./env). Under qt6ct,
+# KDE apps (Dolphin, Kate, Okular...) got a white background with pale text. "kde" = exactly the
+# KDE look (Gently dark scheme, Breeze style, candy-icons via kdedefaults on XDG_CONFIG_DIRS).
+export QT_QPA_PLATFORMTHEME=kde

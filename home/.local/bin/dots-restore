@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# dots-restore [--dry-run] [path ...]: copy files from ~/dotfiles back into $HOME.
+# No paths = everything in paths.txt. Overwritten files are first copied to ~/dotfiles-restore-backup/<time>/.
+# To get an OLDER version: cd ~/dotfiles && git log -- home/<path>; git checkout <commit> -- home/<path>; dots-restore <path>
+set -euo pipefail
+REPO="$HOME/dotfiles"; DRY=0
+[ "${1:-}" = "--dry-run" ] && { DRY=1; shift; }
+if [ $# -gt 0 ]; then paths=("$@"); else mapfile -t paths < <(grep -v -e '^#' -e '^$' "$REPO/paths.txt"); fi
+BK="$HOME/dotfiles-restore-backup/$(date +%Y%m%d-%H%M%S)"
+for p in "${paths[@]}"; do
+  p="${p#$HOME/}"; src="$REPO/home/$p"; dst="$HOME/$p"
+  [ -e "$src" ] || [ -L "$src" ] || { echo "skip (not in repo): $p"; continue; }
+  if [ $DRY = 1 ]; then echo "would restore: ~/$p"; continue; fi
+  if [ -e "$dst" ]; then mkdir -p "$BK/$(dirname "$p")"; cp -a "$dst" "$BK/$p"; fi
+  mkdir -p "$(dirname "$dst")"
+  if [ -d "$src" ] && [ ! -L "$src" ]; then rsync -a "$src/" "$dst/"; else rsync -a "$src" "$dst"; fi
+  echo "restored: ~/$p"
+done
+[ $DRY = 0 ] && [ -d "$BK" ] && echo "previous versions saved in $BK"
+[ $DRY = 0 ] && echo "Apply: hyprctl reload; noctalia msg config-reload (env/uwsm changes need a re-login)"

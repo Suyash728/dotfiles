@@ -1,0 +1,42 @@
+# R7rainz palette: bg #141316, fg #e6e1e6, pink #eeb8cb, purple #cbbeff, red #ffb4ab, dim #49454e
+[mgr]
+cwd             = { fg = "#cbbeff", bold = true }
+find_keyword    = { fg = "#eeb8cb", bold = true, underline = true }
+find_position   = { fg = "#cbbeff", italic = true }
+marker_copied   = { fg = "#cbbeff", bg = "#cbbeff" }
+marker_cut      = { fg = "#ffb4ab", bg = "#ffb4ab" }
+marker_marked   = { fg = "#eeb8cb", bg = "#eeb8cb" }
+marker_selected = { fg = "#eeb8cb", bg = "#eeb8cb" }
+count_copied    = { fg = "#141316", bg = "#cbbeff" }
+count_cut       = { fg = "#141316", bg = "#ffb4ab" }
+count_selected  = { fg = "#141316", bg = "#eeb8cb" }
+border_symbol   = "│"
+border_style    = { fg = "#49454e" }
+
+[indicator]
+parent  = { fg = "#141316", bg = "#cbbeff" }
+current = { fg = "#141316", bg = "#eeb8cb" }
+preview = { underline = true }
+padding = { open = "▐", close = "▌" }
+
+[tabs]
+active   = { fg = "#141316", bg = "#eeb8cb", bold = true }
+inactive = { fg = "#e6e1e6", bg = "#2b292d" }
+
+[mode]
+normal_main = { fg = "#141316", bg = "#eeb8cb", bold = true }
+normal_alt  = { fg = "#eeb8cb", bg = "#2b292d" }
+select_main = { fg = "#141316", bg = "#cbbeff", bold = true }
+select_alt  = { fg = "#cbbeff", bg = "#2b292d" }
+unset_main  = { fg = "#141316", bg = "#ffb4ab", bold = true }
+unset_alt   = { fg = "#ffb4ab", bg = "#2b292d" }
+
+[status]
+perm_type       = { fg = "#cbbeff" }
+perm_read       = { fg = "#eeb8cb" }
+perm_write      = { fg = "#ffb4ab" }
+perm_exec       = { fg = "#cbbeff" }
+perm_sep        = { fg = "#49454e" }
+progress_label  = { fg = "#e6e1e6", bold = true }
+progress_normal = { fg = "#eeb8cb", bg = "#2b292d" }
+progress_error  = { fg = "#ffb4ab", bg = "#2b292d" }

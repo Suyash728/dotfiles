@@ -1,0 +1,4 @@
+anydesk-bin
+apple_cursor
+rustdesk-bin
+visual-studio-code-bin

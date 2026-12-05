@@ -1,0 +1,36 @@
+# Paths (relative to $HOME) that dots-save copies into this repo. One per line; folders are copied whole.
+# Secrets stay out: fish_variables and *.bak are excluded in dots-save (they can hold API keys).
+.config/hypr
+.config/noctalia
+.config/uwsm
+.config/ghostty
+.config/yazi
+.config/zathura
+.config/fastfetch
+.config/starship.toml
+.config/btop/btop.conf
+.config/fish/config.fish
+.config/fish/conf.d
+.config/fish/functions
+.config/qt6ct
+.config/xdg-desktop-portal
+.config/hyprland-mimeapps.list
+.config/autostart/variety.desktop
+.config/autostart/org.kde.kdeconnect.daemon.desktop
+.config/mozilla/native-messaging-hosts/pywalfox.json
+.mozilla/native-messaging-hosts/pywalfox.json
+.config/mozilla/firefox/uggkw6qj.default-release/user.js
+.local/share/noctalia/plugins/statbars
+.local/share/noctalia/plugins/wintitle
+.local/state/noctalia/settings.toml
+.local/bin/dots-save
+.local/bin/dots-restore
+Desktop/Hyprland-Keybinds.md
+hypr-setup/README.md
+hypr-setup/decisions.md
+hypr-setup/keybinds.md
+hypr-setup/doctor.sh
+hypr-setup/restore.sh
+hypr-setup/added-files.txt
+hypr-setup/installed-packages.txt
+hypr-setup/system

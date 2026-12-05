@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# pacman PreTransaction hook (runs as root). Package names arrive on stdin.
+# Exit 1 = abort the whole update (only if you answer "n" for a big version jump).
+USER_NAME="suyash"
+mapfile -t pkgs
+big=0
+echo
+echo "  ── Hyprland / Noctalia update ─────────────────────────────"
+for p in "${pkgs[@]}"; do
+  old=$(pacman -Q "$p" 2>/dev/null | awk '{print $2}')
+  new=$(pacman -Si "$p" 2>/dev/null | awk -F': ' '/^Version/{print $2; exit}')
+  [ -z "$old" ] && continue
+  o=$(echo "${old#*:}" | cut -d- -f1); n=$(echo "${new#*:}" | cut -d- -f1)
+  if [ "$(echo "$o" | cut -d. -f1-2)" != "$(echo "$n" | cut -d. -f1-2)" ]; then
+    flag="  ⚠ minor/major jump"; [[ "$p" == hyprland || "$p" == noctalia ]] && big=1
+  else flag=""; fi
+  printf "    %-28s %s  →  %s%s\n" "$p" "$old" "$new" "$flag"
+done
+echo "    Changelogs: https://github.com/hyprwm/Hyprland/releases"
+echo "                https://github.com/noctalia-dev/noctalia/releases"
+echo "    Afterwards: run ~/hypr-setup/doctor.sh (and hyprctl configerrors / noctalia config validate)"
+if [ -x "/home/$USER_NAME/.local/bin/dots-save" ]; then
+  runuser -u "$USER_NAME" -- env HOME="/home/$USER_NAME" DOTS_NO_PUSH=1 "/home/$USER_NAME/.local/bin/dots-save" \
+    "snapshot before pacman update: ${pkgs[*]}" 2>&1 | sed 's/^/    /'
+fi
+if [ $big = 1 ] && [ -r /dev/tty ] && [ -w /dev/tty ]; then
+  printf "    Big Hyprland/Noctalia version jump. Continue the update? [Y/n] (auto-yes in 60 s) " > /dev/tty
+  if read -r -t 60 ans < /dev/tty && [[ "$ans" =~ ^[nN] ]]; then
+    echo "    Update cancelled. Read the changelogs, then run it again." > /dev/tty
+    exit 1
+  fi
+  echo > /dev/tty
+fi
+echo "  ────────────────────────────────────────────────────────────"
+exit 0

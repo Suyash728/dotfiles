@@ -1,0 +1,5 @@
+# never commit these even if a path above changes
+fish_variables
+*.bak
+__pycache__/
+.env

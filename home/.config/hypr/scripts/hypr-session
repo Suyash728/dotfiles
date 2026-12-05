@@ -1,0 +1,297 @@
+#!/usr/bin/env python3
+"""hypr-session: save / restore Hyprland windows (Lua config, Hyprland 0.57+).
+
+  hypr-session save [NAME]     snapshot open windows (default NAME = "next")
+  hypr-session restore [NAME]  relaunch apps and put windows back (workspace, float, size, position)
+  hypr-session autorestore     login hook: restore "next" once, then archive it
+  hypr-session cancel          drop the pending "next" snapshot (next login starts clean)
+  hypr-session list            list saved snapshots
+  hypr-session show [NAME]     print what a snapshot contains
+  add --dry-run to restore to only print the plan.
+
+Super+Ctrl+S = save "next" (restored once at the next login). Super+Ctrl+Shift+S = cancel.
+Snapshots live in ~/.local/state/hypr-session/. Games, dialogs and helper windows are skipped.
+Apps that restore their own windows (Firefox, Chromium, VS Code, ...) are launched once; terminals
+and file managers are launched once per saved window.
+"""
+import configparser, json, os, re, subprocess, sys, time
+from pathlib import Path
+
+STATE = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local/state")) / "hypr-session"
+LOG = STATE / "restore.log"
+
+# Never saved: games, screenshot/annotation tools, portals, auth prompts, launchers, shell surfaces
+SKIP = re.compile(r"^(steam_app_.*|gamescope|.*swash|xdg-desktop-portal.*|org\.kde\.polkit.*|"
+                  r"hyprpolkitagent|polkit.*|org\.kde\.krunner|krunner|noctalia.*|pinentry.*|"
+                  r"org\.freedesktop\.impl\.portal.*|steamwebhelper|)$", re.I)
+# One window = one launch
+MULTI = {"com.mitchellh.ghostty", "ghostty", "org.kde.konsole", "org.kde.dolphin", "kitty",
+         "org.kde.gwenview", "org.kde.okular", "mpv"}
+TERMINALS = {"com.mitchellh.ghostty", "ghostty", "org.kde.konsole", "kitty"}
+WAIT_SECONDS = 45
+
+
+def sh(*args, check=False):
+    return subprocess.run(args, capture_output=True, text=True, check=check)
+
+
+def clients():
+    out = sh("hyprctl", "-j", "clients").stdout
+    try:
+        return [c for c in json.loads(out) if c.get("mapped", True)]
+    except json.JSONDecodeError:
+        return []
+
+
+def notify(title, body=""):
+    subprocess.Popen(["notify-send", "-a", "Session", "-i", "view-restore", title, body],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def log(msg):
+    STATE.mkdir(parents=True, exist_ok=True)
+    with LOG.open("a") as f:
+        f.write(time.strftime("%F %T ") + msg + "\n")
+
+
+# ---------- desktop entries: class -> desktop id ----------
+def desktop_index():
+    dirs = [os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share"))]
+    dirs += os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":")
+    idx = {}
+    for d in reversed(dirs):  # earlier dirs win
+        app = Path(d) / "applications"
+        if not app.is_dir():
+            continue
+        for f in app.rglob("*.desktop"):
+            did = str(f.relative_to(app)).replace("/", "-")
+            cp = configparser.ConfigParser(interpolation=None, strict=False)
+            try:
+                cp.read(f, encoding="utf-8")
+                e = cp["Desktop Entry"]
+            except Exception:
+                continue
+            if e.get("NoDisplay", "false").lower() == "true" and e.get("Hidden", "false").lower() == "true":
+                continue
+            keys = {did[:-8].lower()}
+            if e.get("StartupWMClass"):
+                keys.add(e["StartupWMClass"].lower())
+            for k in keys:
+                idx[k] = did
+    return idx
+
+
+def resolve_launch(c, idx):
+    for k in (c.get("class", ""), c.get("initialClass", "")):
+        k = k.lower()
+        if k in idx:
+            return {"desktop": idx[k]}
+        # e.g. class "Telegram" vs id "org.telegram.desktop"
+        for key, did in idx.items():
+            if key.split(".")[-1] == k:
+                return {"desktop": did}
+    try:
+        argv = Path(f"/proc/{c['pid']}/cmdline").read_bytes().split(b"\0")
+        argv = [a.decode() for a in argv if a]
+        if argv:
+            return {"argv": argv}
+    except OSError:
+        pass
+    return None
+
+
+def terminal_dirs(pid):
+    """Working dirs of the shells a terminal process owns (best effort, in start order)."""
+    kids = sh("pgrep", "-P", str(pid)).stdout.split()
+    dirs = []
+    for k in sorted(kids, key=int):
+        try:
+            dirs.append(os.readlink(f"/proc/{k}/cwd"))
+        except OSError:
+            pass
+    return dirs
+
+
+# ---------- save ----------
+def save(name):
+    idx = desktop_index()
+    wins, term_cwds = [], {}
+    def wskey(c):
+        n = c["workspace"].get("name", "")
+        return (0, int(n), "") if re.fullmatch(r"-?\d+", n) else (1, 0, n)
+    for c in sorted(clients(), key=lambda c: (wskey(c), c["at"][0], c["at"][1])):
+        cls = c.get("class") or c.get("initialClass") or ""
+        if SKIP.match(cls) or not c["workspace"].get("name"):
+            continue
+        launch = resolve_launch(c, idx)
+        if not launch:
+            continue
+        w = {"class": cls, "title": c.get("title", ""), "workspace": c["workspace"]["name"],
+             "floating": c["floating"], "at": c["at"], "size": c["size"],
+             "pinned": c.get("pinned", False), "fullscreen": c.get("fullscreen", 0), "launch": launch}
+        if cls in TERMINALS:
+            term_cwds.setdefault(c["pid"], terminal_dirs(c["pid"]))
+            if term_cwds[c["pid"]]:
+                w["cwd"] = term_cwds[c["pid"]].pop(0)
+        wins.append(w)
+    STATE.mkdir(parents=True, exist_ok=True)
+    data = {"saved": time.strftime("%F %T"), "active_workspace":
+            json.loads(sh("hyprctl", "-j", "activeworkspace").stdout or "{}").get("name", "1"),
+            "windows": wins}
+    (STATE / f"{name}.json").write_text(json.dumps(data, indent=2))
+    return wins
+
+
+# ---------- restore ----------
+def ws_arg(ws):
+    return int(ws) if re.fullmatch(r"-?\d+", ws) else ws
+
+
+def lua_str(s):
+    return json.dumps(s)  # JSON string literal is valid Lua for our inputs
+
+
+def hl_eval(code):
+    r = sh("hyprctl", "eval", code)
+    if r.stdout.strip() != "ok":
+        log(f"eval failed: {code!r} -> {r.stdout.strip()} {r.stderr.strip()}")
+
+
+def launch(w, dry):
+    ws = w["workspace"]
+    rules = {"workspace": f"{ws} silent"}
+    if w["floating"]:
+        rules.update(float=True, size=f"{w['size'][0]} {w['size'][1]}", move=f"{w['at'][0]} {w['at'][1]}")
+    L = w["launch"]
+    if "desktop" in L:
+        cmd = f"uwsm app -- {L['desktop']}"
+        if w["class"] in TERMINALS and w.get("cwd"):
+            base = "ghostty" if "ghostty" in w["class"] else L["desktop"]
+            flag = "--working-directory=" if base == "ghostty" else "--workdir "
+            cmd = f"uwsm app -- {base} {flag}{shquote(w['cwd'])}"
+    else:
+        cmd = "uwsm app -- " + " ".join(shquote(a) for a in L["argv"])
+    rule_lua = "{" + ", ".join(f"{k} = {lua_str(v) if isinstance(v, str) else str(v).lower()}"
+                               for k, v in rules.items()) + "}"
+    log(f"launch {w['class']} -> {ws}: {cmd}")
+    if not dry:
+        hl_eval(f"hl.exec_cmd({lua_str(cmd)}, {rule_lua})")
+
+
+def shquote(s):
+    return "'" + s.replace("'", "'\\''") + "'"
+
+
+def place(w, c):
+    a = c["address"]
+    sel = lua_str(f"address:{a}")
+    ws = ws_arg(w["workspace"])
+    wsl = str(ws) if isinstance(ws, int) else lua_str(ws)
+    if c["workspace"]["name"] != w["workspace"]:
+        hl_eval(f"hl.dispatch(hl.dsp.window.move({{ window = {sel}, workspace = {wsl}, follow = false }}))")
+    if bool(c["floating"]) != bool(w["floating"]):
+        act = '"enable"' if w["floating"] else '"disable"'
+        hl_eval(f"hl.dispatch(hl.dsp.window.float({{ window = {sel}, action = {act} }}))")
+    if w["floating"]:
+        hl_eval(f"hl.dispatch(hl.dsp.window.resize({{ window = {sel}, x = {w['size'][0]}, y = {w['size'][1]} }}))")
+        hl_eval(f"hl.dispatch(hl.dsp.window.move({{ window = {sel}, x = {w['at'][0]}, y = {w['at'][1]} }}))")
+    if w.get("pinned") and not c.get("pinned"):
+        hl_eval(f"hl.dispatch(hl.dsp.window.pin({{ window = {sel}, action = \"enable\" }}))")
+    log(f"placed {w['class']} {a} -> {w['workspace']}")
+
+
+def restore(name, dry=False):
+    path = STATE / f"{name}.json"
+    if not path.exists():
+        print(f"no snapshot '{name}'"); return 0
+    data = json.loads(path.read_text())
+    wins = data["windows"]
+    log(f"=== restore '{name}' ({len(wins)} windows, saved {data['saved']})")
+    live = clients()
+    have = {}
+    for c in live:
+        have[c["class"]] = have.get(c["class"], 0) + 1
+
+    # 1) launch what is missing
+    need = {}
+    for w in wins:
+        need[w["class"]] = need.get(w["class"], 0) + 1
+    launched = {}
+    for w in wins:
+        cls = w["class"]
+        if cls in MULTI:
+            if launched.get(cls, 0) + have.get(cls, 0) < need[cls]:
+                launch(w, dry); launched[cls] = launched.get(cls, 0) + 1
+        elif have.get(cls, 0) == 0 and cls not in launched:
+            launch(w, dry); launched[cls] = 1
+        if not dry:
+            time.sleep(0.15)
+    if dry:
+        for w in wins:
+            print(f"{w['workspace']:>14}  {'float' if w['floating'] else 'tiled':5}  {w['class']}  —  {w['title'][:60]}")
+        return 0
+
+    # 2) wait for windows and put each saved slot on a matching live window
+    placed, used = set(), set()
+    deadline = time.time() + WAIT_SECONDS
+    while time.time() < deadline and len(placed) < len(wins):
+        live = clients()
+        for i, w in enumerate(wins):
+            if i in placed:
+                continue
+            cands = [c for c in live if c["class"] == w["class"] and c["address"] not in used]
+            if not cands:
+                continue
+            exact = [c for c in cands if c.get("title") == w["title"]]
+            c = (exact or cands)[0]
+            place(w, c)
+            placed.add(i); used.add(c["address"])
+        time.sleep(0.7)
+    missing = [w["class"] for i, w in enumerate(wins) if i not in placed]
+    log(f"done: {len(placed)}/{len(wins)} placed; missing: {missing}")
+    aw = ws_arg(str(data.get("active_workspace", "1")))
+    hl_eval(f"hl.dispatch(hl.dsp.focus({{ workspace = {aw if isinstance(aw, int) else lua_str(aw)} }}))")
+    notify("Session restored", f"{len(placed)} of {len(wins)} windows" + (f"; not found: {', '.join(sorted(set(missing)))}" if missing else ""))
+    return len(placed)
+
+
+def main():
+    a = sys.argv[1:]
+    cmd = a[0] if a else "list"
+    dry = "--dry-run" in a
+    a = [x for x in a if x != "--dry-run"]
+    name = a[1] if len(a) > 1 else "next"
+    if cmd == "save":
+        wins = save(name)
+        if name == "next":
+            notify("Session saved", f"{len(wins)} windows will come back at your next login.\nSuper+Ctrl+Shift+S cancels.")
+        else:
+            notify(f"Layout '{name}' saved", f"{len(wins)} windows")
+        print(f"saved {len(wins)} windows to {STATE / (name + '.json')}")
+    elif cmd == "restore":
+        restore(name, dry)
+    elif cmd == "autorestore":
+        p = STATE / "next.json"
+        if p.exists():
+            time.sleep(4)  # let Noctalia, portals and the tray settle
+            restore("next")
+            p.rename(STATE / "last-restored.json")
+    elif cmd == "cancel":
+        p = STATE / "next.json"
+        if p.exists():
+            p.rename(STATE / "cancelled.json"); notify("Session restore cancelled", "Next login starts clean.")
+        else:
+            notify("Nothing to cancel", "No session is pending.")
+    elif cmd == "list":
+        for p in sorted(STATE.glob("*.json")):
+            d = json.loads(p.read_text())
+            print(f"{p.stem:16} {len(d['windows']):3} windows  saved {d['saved']}")
+    elif cmd == "show":
+        restore(name, dry=True)
+    else:
+        print(__doc__); return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

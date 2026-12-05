@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Do Not Disturb while the `gaming` workspace is active (Hyprland + Noctalia).
+
+- Entering `gaming`: turn Noctalia DND on (only if it was off; a DND you set yourself is left alone).
+- While there: notifications still land in Noctalia's history (bell badge); we count them by app.
+- Leaving `gaming`: turn DND off again and show a "While you were gaming" summary toast.
+Only the workspace matters: fullscreen video/movies elsewhere are not affected.
+Started from user.lua (hyprland.start). Log: ~/.local/state/hypr-session/gaming-dnd.log
+"""
+import collections, json, os, socket, subprocess, sys, threading, time
+
+GAMING = "gaming"
+LOG = os.path.expanduser("~/.local/state/hypr-session/gaming-dnd.log")
+
+lock = threading.Lock()
+state = {"in_gaming": False, "we_set_dnd": False, "counts": collections.Counter()}
+
+
+def log(msg):
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, "a") as f:
+        f.write(time.strftime("%F %T ") + msg + "\n")
+
+
+def noct(*args):
+    try:
+        return subprocess.run(["noctalia", "msg", *args], capture_output=True, text=True, timeout=5).stdout.strip()
+    except Exception as e:  # noqa: BLE001
+        log(f"noctalia msg {args} failed: {e}")
+        return ""
+
+
+def enter_gaming():
+    with lock:
+        if state["in_gaming"]:
+            return
+        state["in_gaming"] = True
+        state["counts"].clear()
+        if noct("notification-dnd-status") == "off":
+            noct("notification-dnd-set", "on")
+            state["we_set_dnd"] = True
+            log("entered gaming: DND on")
+        else:
+            state["we_set_dnd"] = False
+            log("entered gaming: DND was already on (left as is)")
+
+
+def leave_gaming():
+    with lock:
+        if not state["in_gaming"]:
+            return
+        state["in_gaming"] = False
+        counts = dict(state["counts"])
+        state["counts"].clear()
+        if state["we_set_dnd"]:
+            noct("notification-dnd-set", "off")
+            state["we_set_dnd"] = False
+        total = sum(counts.values())
+        log(f"left gaming: DND off, {total} notification(s) {counts}")
+    if total:
+        apps = ", ".join(f"{a} ({n})" if n > 1 else a for a, n in sorted(counts.items(), key=lambda x: -x[1]))
+        noct("notification-show", "While you were gaming",
+             f"{total} notification{'s' if total != 1 else ''}: {apps}. Super+A or the bell to read.")
+
+
+def watch_notifications():
+    """Count Notify calls on the session bus while in gaming (app name from the call)."""
+    cmd = ["dbus-monitor", "--session", "type='method_call',interface='org.freedesktop.Notifications',member='Notify'"]
+    while True:
+        try:
+            p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True)
+            want_app = False
+            for line in p.stdout:
+                if "member=Notify" in line:
+                    want_app = True
+                    continue
+                if want_app and line.strip().startswith("string "):
+                    want_app = False
+                    app = line.strip()[len("string "):].strip('"') or "unknown"
+                    with lock:
+                        if state["in_gaming"] and app.lower() != "noctalia":
+                            state["counts"][app] += 1
+        except Exception as e:  # noqa: BLE001
+            log(f"dbus-monitor error: {e}")
+        time.sleep(2)
+
+
+def on_workspace(name):
+    (enter_gaming if name == GAMING else leave_gaming)()
+
+
+def current_workspace():
+    try:
+        w = json.loads(subprocess.run(["hyprctl", "activeworkspace", "-j"], capture_output=True, text=True).stdout)
+        return w.get("name", "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
+def main():
+    sig = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE")
+    run = os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    if not sig:
+        sys.exit("not in a Hyprland session")
+    threading.Thread(target=watch_notifications, daemon=True).start()
+    log("started")
+    on_workspace(current_workspace())
+    path = f"{run}/hypr/{sig}/.socket2.sock"
+    while True:
+        try:
+            s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            s.connect(path)
+            buf = b""
+            while True:
+                chunk = s.recv(4096)
+                if not chunk:
+                    break
+                buf += chunk
+                *lines, buf = buf.split(b"\n")
+                for raw in lines:
+                    ev, _, data = raw.decode(errors="replace").partition(">>")
+                    if ev == "workspacev2":          # id,name of the newly active workspace
+                        on_workspace(data.split(",", 1)[1] if "," in data else data)
+                    elif ev == "focusedmonv2":       # monitor,workspaceid (monitor switch)
+                        on_workspace(current_workspace())
+        except Exception as e:  # noqa: BLE001
+            log(f"socket error: {e}")
+        if not os.path.exists(path):   # Hyprland exited
+            leave_gaming()
+            break
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    main()

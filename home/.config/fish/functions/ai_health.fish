@@ -1,0 +1,1 @@
+/home/suyash/AI/configs/fish/ai_health.fish

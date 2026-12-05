@@ -1,0 +1,16 @@
+.cache/noctalia
+.config/fish/conf.d/starship.fish
+.config/mozilla/native-messaging-hosts/pywalfox.json
+.local/state/noctalia
+.mozilla/native-messaging-hosts/pywalfox.json
+.local/share/noctalia/plugins/statbars
+.local/share/noctalia/plugins/wintitle
+.local/state/hypr-session
+.config/yazi
+.config/fish/functions/y.fish
+.config/fish/conf.d/zoxide.fish
+.config/autostart/org.kde.kdeconnect.daemon.desktop
+Pictures/Wallpapers
+.config/zathura
+.config/hyprland-mimeapps.list
+.config/mozilla/firefox/uggkw6qj.default-release/user.js

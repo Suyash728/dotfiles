@@ -1,0 +1,30 @@
+# Local plugin (Hyprland setup): active window icon + title with a fast fade/slide
+# when the title changes. Replaces the built-in active_window widget in the bar.
+id = "local/wintitle"
+name = "Window title (animated)"
+version = "1.0.0"
+plugin_api = 56
+author = "local"
+license = "MIT"
+icon = "app-window"
+description = "Active window title with a smooth transition on change (Hyprland)."
+
+[[widget]]
+id = "title"
+entry = "title.luau"
+
+  [[widget.setting]]
+  key = "max_width"
+  type = "int"
+  label_key = "settings.max_width.label"
+  default = 420
+  min = 80
+  max = 1200
+
+  [[widget.setting]]
+  key = "duration_ms"
+  type = "int"
+  label_key = "settings.duration_ms.label"
+  default = 220
+  min = 60
+  max = 1000

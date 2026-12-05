@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# dots-save [message]: copy the tracked config (~/dotfiles/paths.txt) into ~/dotfiles and commit.
+# Also refreshes the package lists. Safe to run any time; does nothing if nothing changed.
+set -euo pipefail
+REPO="$HOME/dotfiles"
+cd "$REPO"
+msg="${*:-dots-save $(date '+%F %H:%M')}"
+mkdir -p home
+while IFS= read -r p; do
+  [[ -z "$p" || "$p" == \#* ]] && continue
+  src="$HOME/$p"; dst="home/$p"
+  if [ -e "$src" ] || [ -L "$src" ]; then
+    mkdir -p "$(dirname "$dst")"
+    if [ -d "$src" ] && [ ! -L "$src" ]; then
+      rsync -a --delete --exclude '__pycache__' --exclude 'fish_variables' --exclude '*.bak' "$src/" "$dst/"
+    else
+      rsync -a "$src" "$dst"
+    fi
+  else
+    rm -rf "$dst"      # removed from $HOME -> remove from repo too
+  fi
+done < paths.txt
+pacman -Qqen > packages-repo.txt     # explicitly installed, official repos
+pacman -Qqem > packages-aur.txt      # explicitly installed, AUR/foreign
+git add -A
+if git diff --cached --quiet; then
+  echo "dots-save: nothing changed"
+else
+  git commit -q -m "$msg"
+  echo "dots-save: committed: $msg"
+  git --no-pager show --stat --format= HEAD | tail -1
+  if [ -z "${DOTS_NO_PUSH:-}" ] && git remote get-url origin >/dev/null 2>&1; then git push -q && echo "dots-save: pushed"; fi
+fi

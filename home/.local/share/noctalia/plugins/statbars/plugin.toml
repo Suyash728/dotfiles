@@ -1,0 +1,31 @@
+# Local plugin (Hyprland setup): minimal horizontal usage bars for the top bar.
+id = "local/statbars"
+name = "Stat bars"
+version = "1.0.0"
+plugin_api = 46
+author = "local"
+license = "MIT"
+icon = "chart-bar"
+description = "Horizontal CPU/RAM/swap or GPU/VRAM usage bars in one pill."
+
+[[widget]]
+id = "bars"
+entry = "bar.luau"
+
+  [[widget.setting]]
+  key = "mode"
+  type = "select"
+  label_key = "settings.mode.label"
+  default = "sys"
+  options = [
+    { value = "sys", label_key = "settings.mode.sys" },
+    { value = "gpu", label_key = "settings.mode.gpu" },
+  ]
+
+  [[widget.setting]]
+  key = "bar_width"
+  type = "int"
+  label_key = "settings.bar_width.label"
+  default = 34
+  min = 10
+  max = 120

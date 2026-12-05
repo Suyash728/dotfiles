@@ -1,0 +1,216 @@
+# Personal overrides for Noctalia. Files load alphabetically, so this one
+# loads after CachyOS's stock config.toml and wins. Settings-GUI changes go to
+# ~/.local/state/noctalia/settings.toml, which overrides both.
+
+# Theming templates: only ones that write Hyprland-only files. CachyOS enables
+# "kcolorscheme" (would recolour KDE) and gtk3/gtk4 (shared with KDE): keep those off.
+[theme.templates]
+community_ids = [ "pywalfox" ]   # Firefox via the Pywalfox extension (applies to Firefox in KDE too, your choice)
+# 2026-12-05: Hyprland is the only DE now, so KDE colours (kdeglobals -> Dolphin, Kate, all Qt apps)
+# and GTK colours (gtk-3.0/gtk-4.0 noctalia.css) follow the palette too.
+builtin_ids = [ "qt", "ghostty", "btop", "kcolorscheme", "gtk3", "gtk4" ]
+
+# R7rainz palette (README colours; the 11 extra roles are derived; see palettes/R7rainz.json)
+[theme]
+mode           = "dark"
+source         = "custom"
+custom_palette = "R7rainz"
+
+# R7rainz font for bar/panels (empty would follow the GTK font shared with KDE)
+[shell]
+font_family = "JetBrainsMono Nerd Font"
+
+# ============================================================================
+# PHASE 4: bar + dock matching the KDE layout
+# ============================================================================
+
+# ---- Top bar: full width, thin, translucent + compositor blur --------------
+[bar.default]
+position             = "top"
+thickness            = 32
+background_opacity   = 0.72
+compositor_blur      = true
+margin_edge          = 0
+margin_ends          = 0
+radius_bottom_left   = 0
+radius_bottom_right  = 0
+concave_edge_corners = false
+# Left: home button + active window title (both drawn by the wintitle plugin, so they share one
+# row and line up) -> workspace indicator
+start  = [ "wintitle", "workspaces" ]
+# Centre: only the clock + date
+center = [ "clock" ]
+# Right: stat pills, weather, then tray and controls in your KDE order
+end    = [ "group:net", "group:sys", "group:gpu", "weather", "tray", "clipboard",
+           "bluetooth", "network", "noctalia/screen_recorder:recorder", "nightlight", "caffeine", "volume", "notifications" ]
+
+# Pill 1: CPU / RAM / swap   Pill 2: GPU / VRAM   Pill 3: net speed (compact text)
+[[bar.default.capsule_group]]
+id      = "sys"
+members = [ "statbars_sys" ]
+fill    = "surface_container"
+padding = 8.0
+[[bar.default.capsule_group]]
+id      = "gpu"
+members = [ "statbars_gpu" ]
+fill    = "surface_container"
+padding = 8.0
+[[bar.default.capsule_group]]
+id      = "net"
+members = [ "net_down", "net_up" ]
+fill    = "surface_container"
+padding = 8.0
+
+[widget.clock]
+format = "{:%H:%M  ·  %a %d %b}"     # 24-h time + day + date, e.g. 16:45 · Fri 04 Dec
+
+[widget.active_window]
+max_length = 420.0
+
+[widget.workspaces]
+show_labels = false
+
+# Stats: horizontal bar pills (local plugin ~/.local/share/noctalia/plugins/statbars;
+# hover shows %, click opens btop).
+# Net speed uses the native sysmon widget.
+[widget.statbars_sys]
+type = "local/statbars:bars"
+mode = "sys"
+[widget.statbars_gpu]
+type = "local/statbars:bars"
+mode = "gpu"
+# Window title with a fast fade/slide on change (local plugin ~/.local/share/noctalia/plugins/wintitle)
+[widget.wintitle]
+type = "local/wintitle:title"
+max_width = 420
+duration_ms = 220
+
+[widget.net_down]
+type = "sysmon"
+stat = "net_rx"
+visualization = "none"
+network_speed_compact = true
+[widget.net_up]
+type = "sysmon"
+stat = "net_tx"
+visualization = "none"
+network_speed_compact = true
+
+[widget.weather]
+type = "weather"
+show_condition = false
+
+[widget.clipboard]
+type = "clipboard"
+
+[widget.bluetooth]
+type = "bluetooth"
+
+# Poll intervals: ~2 s CPU/RAM/net, ~3 s GPU
+[system.monitor]
+cpu_poll_seconds     = 2.0
+memory_poll_seconds  = 2.0
+network_poll_seconds = 2.0
+gpu_poll_seconds     = 3.0
+
+# Weather: Navi Mumbai
+[location]
+address     = "Navi Mumbai"
+auto_locate = false
+
+[weather]
+enabled = true
+unit    = "metric"
+
+# ---- Dock: bottom, centred floating pill, always visible (KDE panel was
+# floating + always visible; reserve_space keeps windows from covering it) ----
+[dock]
+enabled          = true
+position         = "bottom"
+margin_edge      = 8
+radius           = 18
+background_opacity = 0.72
+compositor_blur  = true
+auto_hide        = false
+smart_auto_hide  = false
+reserve_space    = true
+show_running     = true
+show_dots        = true
+icon_size        = 44
+pinned = [
+  "org.kde.dolphin", "systemsettings", "org.qbittorrent.qBittorrent",
+  "io.github.ilya_zlobintsev.LACT", "nvidia-settings", "discord", "steam",
+  "org.telegram.desktop", "org.kde.kcalc", "libreoffice-calc", "libreoffice-impress",
+  "libreoffice-writer", "com.microsoft.VSCode", "org.kde.kate", "org.kde.haruna",
+  "org.kde.okular", "org.kde.gwenview", "org.kde.konsole",
+  "waydroid.com.apple.android.music", "chromium", "firefox",
+]
+
+# ---- Notifications top-right (default), volume OSD bottom-centre ----
+[notification]
+position = "top_right"
+
+[osd]
+position = "bottom_center"
+
+# ---- Night light: automatic, sunset -> sunrise for [location] (Navi Mumbai).
+# Super+N forces it on/off manually. ----
+[nightlight]
+enabled = true
+
+# ---- Idle (Noctalia): lock at 10 min, display off at 15 min, never suspend ----
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    enabled = true
+    timeout = 600.0
+
+    [idle.behavior.screen-off]
+    enabled = true
+    timeout = 900.0
+
+    [idle.behavior.lock-and-suspend]
+    enabled = false
+
+# ---- Brightness: external monitor via DDC/CI (ddcutil sees the MSI on i2c-2) ----
+[brightness]
+enable_ddcutil = true
+
+# ---- Screenshots: copy to clipboard automatically, save a copy to
+# ~/Pictures/Screenshots, then open swash for annotation (CachyOS pipe) ----
+[shell.screenshot]
+copy_to_clipboard = true
+save_to_file      = true
+directory         = "/home/suyash/Pictures/Screenshots"
+
+# ---- Plugins ----
+[plugins]
+enabled = [ "local/statbars", "local/wintitle", "noctalia/screen_recorder" ]
+
+# ---- Screen recorder (official plugin, gpu-screen-recorder on the RTX via NVENC) ----
+# Audio is switched at runtime with Super+Alt+A (system) / Super+Alt+M (mic).
+[plugin_settings."noctalia/screen_recorder"]
+video_source   = "portal"
+directory      = "~/Videos/Recordings"
+frame_rate     = 60
+video_codec    = "h264"
+audio_source   = "default_output"
+
+# ---- Wallpaper picker (Super+W): browse ~/Pictures/Wallpapers (links to Variety's
+# Unsplash / Earth View downloads + the Noctalia owl). Empty = ~/Pictures = screenshots.
+[wallpaper]
+directory = "/home/suyash/Pictures/Wallpapers"
+
+[wallpaper.automation]
+enabled             = true      # Variety-style rotation (2026-12-05)
+interval_seconds    = 1800      # every 30 min
+order               = "random"
+recursive           = true      # includes Purple Abstract/, Unsplash/, Earth View/
+pause_on_fullscreen = true      # don't change while a game/video is fullscreen
+
+# ---- Control centre (Home button / Super+X): attached to the bar's left end, under the Home button.
+# The Home button opens it via IPC, so "open near click" doesn't apply; the position does.
+[shell.panel]
+control_center_placement = "attached"
+control_center_position  = "top_left"

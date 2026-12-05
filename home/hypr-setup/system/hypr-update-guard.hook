@@ -1,0 +1,21 @@
+# Installed to /etc/pacman.d/hooks/ (see ~/hypr-setup/README.md). Runs before pacman upgrades
+# the Hyprland/Noctalia stack: shows old -> new versions + changelog links, snapshots your
+# dotfiles (git commit in ~/dotfiles), and for a major/minor jump asks whether to continue.
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = hyprland
+Target = noctalia
+Target = uwsm
+Target = xdg-desktop-portal-hyprland
+Target = aquamarine
+Target = hyprutils
+Target = hyprlang
+Target = hyprgraphics
+
+[Action]
+Description = Hyprland/Noctalia update guard (changelogs + dotfiles snapshot)
+When = PreTransaction
+Exec = /usr/local/bin/hypr-update-guard
+NeedsTargets
+AbortOnFail
